@@ -15,7 +15,7 @@
     "firebase": "firebase"
   },
   "engines": {
-    "node": "22"
+    "node": "24"
   },
   "main": "lib/index.js",
   "dependencies": {
@@ -28,7 +28,7 @@
     "@swc/core": "^1.16.22",
     "@swc/jest": "^0.2.39",
     "@types/jest": "^30.0.0",
-    "@types/node": "^26.6.6",
+    "@types/node": "^24.19.4",
     "firebase-functions-test": "^3.5.0",
     "firebase-tools": "^15.35.0",
     "jest": "^30.5.2",
