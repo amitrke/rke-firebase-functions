@@ -12,8 +12,9 @@ file only adds what is specific to this repo. Where they differ, this file wins.
 
 - All code and the lockfile are in `functions/` (**Yarn 1**, `yarn.lock`). Run
   every command there. Inventory with `yarn outdated` (red rows = majors).
-- Runtime: Node **22**. Firebase picks the Cloud Functions runtime from
-  `functions/package.json` `engines.node`; CI uses `node-version: '22'`.
+- Runtime: Node **24** (since PR #163). Firebase picks the Cloud Functions
+  runtime from `functions/package.json` `engines.node`; CI uses
+  `node-version: '24'`.
 - Branches: integration `develop`, production `main`. Upgrade PRs go to
   `develop` only. Merging into `develop` doesn't deploy (it runs
   `validate.yml`); a push to `main` **deploys every function to production**
@@ -34,8 +35,8 @@ them back). Upgrade the runtime as one PR, all of these together:
 - `functions/package.json` `engines.node` (e.g. `"24"`)
 - `node-version` in **every** job of `.github/workflows/validate.yml` and
   `deploy.yml` (three today: one in validate.yml, two in deploy.yml)
-- `@types/node` to the same major as the runtime (it is `^26` today while the
-  runtime is 22, so types allow APIs Node 22 lacks; fix it to match)
+- `@types/node` to the same major as the runtime (`^24` today). Never bump it
+  ahead of the runtime: newer types allow APIs the runtime lacks
 - `tsconfig.json` `target`/`lib` only if the new Node supports a newer one and
   the build needs it
 
@@ -61,10 +62,11 @@ weekend run in the same PR only if the shared skill's validation passes.
 | `minimatch` | `resolutions` `^5.1.8` | Security fix ("Vulnerabilities fixes.", commit 23cd805) forced across `firebase-tools`, `glob` and Jest. `yarn outdated` shows 11 as latest; ignore it. Change only if those dependents' declared ranges move past 5. |
 | `path-to-regexp`, `picomatch`, `lodash` | `resolutions` `>=` | Security floors from the same commit, not upgrade targets. |
 | `node-fetch` | exact `3.3.2` | Exact pin; move it only as the fetch group above. |
+| `@types/node` | `^24` | Follows the Node runtime major. `yarn outdated` shows a newer major; move it only with the runtime. |
 
 ## Validation (in the worktree, in `functions/`, in this order)
 
-1. `yarn install --frozen-lockfile` with **CI's Node** (22 today; the new major
+1. `yarn install --frozen-lockfile` with **CI's Node** (24 today; the new major
    when upgrading the runtime). If local Node differs, scan installed packages'
    `engines.node` against CI's exact version, as the weekend skill's step 2b
    describes.
@@ -90,7 +92,9 @@ weekend run in the same PR only if the shared skill's validation passes.
 
 ## Known state (update when it changes)
 
-- 2026-12-07: every direct dependency is on its latest major. `yarn outdated`
-  majors are only the pinned `minimatch` (5 → 11) and the `path-to-regexp`
-  floor (8 → 9). The ready major is the **Node 22 → 24 runtime**, which would
-  also release the held-back `@firebase/database(-compat)`.
+- 2026-12-07: Node 24 runtime merged into `develop` (PR #163), which also
+  released `@firebase/database` 1.1.6 / `@firebase/database-compat` 2.1.8.
+  Every direct dependency is on its latest major. `yarn outdated` majors are
+  only `@types/node` (24 → 26, follows the runtime), the pinned `minimatch`
+  (5 → 11) and the `path-to-regexp` floor (8 → 9). No major is ready; the next
+  one is likely Node 26 once Cloud Functions supports it.
