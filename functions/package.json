@@ -30,7 +30,7 @@
     "@types/jest": "^30.0.0",
     "@types/node": "^26.6.11",
     "firebase-functions-test": "^4.0.0",
-    "firebase-tools": "^15.35.0",
+    "firebase-tools": "^16.0.1",
     "jest": "^30.5.2",
     "oxlint": "^1.93.0",
     "prettier": "^3.9.10",
